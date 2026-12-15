@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which Experiment Next? Intelligent Bayesian Experimental Design at Scale and Beyond Fixed Objectives — Wei-Ting (Jonathan) Tang</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/deck.css?v=247">
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ======================================================= TITLE -->
+<section class="slide title-slide" data-title="Title" style="background:#fff">
+  <div class="ts" style="position:absolute;left:28px;top:22px;font-size:47px">2026 PPG Graduate Student Seminar</div>
+  <div class="ts" style="position:absolute;left:52px;right:52px;top:128px;height:564px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:73px;line-height:1.2">Which Experiment Next? Intelligent Bayesian Experimental Design at Scale and Beyond Fixed Objectives</div>
+  <img src="assets/uw_wordmark.png" alt="University of Wisconsin–Madison" style="position:absolute;left:-50px;top:700px;width:524px;height:166px">
+  <img src="assets/ppg_logo.png" alt="PPG" style="position:absolute;left:428px;top:725px;width:152px;height:118px">
+  <div class="ts" style="position:absolute;right:52px;top:735px;text-align:center"><div style="font-size:47px;line-height:1.2">Wei-Ting (Jonathan) Tang</div><div style="font-size:35px;font-style:italic;line-height:1.3">5th year PhD Candidate</div></div>
+</section>
+
+<!-- ======================================================= INTRO 1 -->
+<section class="slide" data-scene="motiv" data-title="The central question">
+  <div class="kicker">Motivation</div>
+  <h1>Given the data we have, <em>which experiment should we perform next?</em></h1>
+  <svg id="motiv-svg" viewBox="0 0 1480 670" width="1420" height="643" style="display:block;margin:-6px auto 0"></svg>
+</section>
+
+<section class="slide" data-scene="motivproc" data-title="Another example: process design">
+  <div class="kicker">Motivation</div>
+  <h1>The same question in <em>process design</em></h1>
+  <svg id="motiv2-svg" viewBox="0 0 1480 670" width="1420" height="643" style="display:block;margin:-6px auto 0"></svg>
+</section>
+
+<section class="slide" data-scene="bbintro" data-title="Expensive black-box experimental design">
+  <div class="kicker">Motivation</div>
+  <h1>We focus on <em>expensive black-box</em> experimental design</h1>
+  <svg id="bb-svg" viewBox="0 0 1480 200" width="1480" height="200" style="display:block;margin:60px auto 0">
+    <defs><marker id="bb-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F77B4"/></marker></defs>
+    <g transform="translate(138,0)">
+    <g id="bb-x"><rect x="10" y="20" width="360" height="80" rx="12" fill="#fff" stroke="#003C68" stroke-width="2.5"/>
+      <text x="190" y="54" text-anchor="middle" font-size="30" fill="#003C68" font-style="italic">x</text>
+      <text x="190" y="86" text-anchor="middle" font-size="23" fill="#6B7F93">framework / operating conditions</text></g>
+    <path id="bb-a1" class="flow" d="M370,60 H446" stroke="#1F77B4" stroke-width="3.5" fill="none" marker-end="url(#bb-ar)"/>
+    <g id="bb-box"><rect x="452" y="20" width="340" height="80" rx="12" fill="#003C68"/>
+      <text x="606" y="70" text-anchor="middle" style="font-size:30px;fill:#fff">expensive black box</text>
+      <circle cx="764" cy="60" r="14" fill="none" stroke="#3B6286" stroke-width="5"/>
+      <path id="bb-ring" d="" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+    <path id="bb-a2" class="flow" d="M792,60 H868" stroke="#1F77B4" stroke-width="3.5" fill="none" marker-end="url(#bb-ar)"/>
+    <g id="bb-f"><rect x="874" y="20" width="330" height="80" rx="12" fill="#fff" stroke="#003C68" stroke-width="2.5"/>
+      <text x="1039" y="54" text-anchor="middle" font-size="30" fill="#003C68"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>)</text>
+      <text x="1039" y="86" text-anchor="middle" font-size="23" fill="#6B7F93">CO₂ uptake / throughput</text></g>
+    <g id="bb-q"><path class="flow" d="M1039,100 V150 H190 V106" stroke="#1F77B4" stroke-width="3.5" fill="none" marker-end="url(#bb-ar)"/>
+      <text x="614" y="188" text-anchor="middle" style="font-size:31px;fill:#CE2E31">add the result to our data → which x should we try next?</text></g>
+    <circle id="bb-dot" cx="370" cy="60" r="10" fill="#CE2E31" opacity="0"/>
+    </g>
+  </svg>
+  <div style="display:grid;grid-template-columns:repeat(3,440px);gap:40px;justify-content:center;margin-top:80px">
+    <div class="card step" data-step="1" style="padding:22px 30px;border-top:7px solid var(--ink);min-height:250px">
+      <svg width="62" height="62" viewBox="0 0 78 78"><circle cx="39" cy="39" r="32" fill="none" stroke="#003C68" stroke-width="6"/><path d="M39 18 V39 L54 48" fill="none" stroke="#003C68" stroke-width="6" stroke-linecap="round"/></svg>
+      <div style="font-size:36px;margin:8px 0 8px"><b>Expensive</b></div>
+      <div style="font-size:27px;line-height:1.38;color:var(--ink2)">Each experiment costs hours of simulation or days in the lab: we can afford only <b>a few</b></div>
+    </div>
+    <div class="card step" data-step="2" style="padding:22px 30px;border-top:7px solid var(--ink);min-height:250px">
+      <svg width="62" height="62" viewBox="0 0 78 78"><rect x="14" y="14" width="50" height="50" rx="6" fill="#003C68"/><path d="M2 39 H14 M64 39 H76" stroke="#003C68" stroke-width="6"/><text x="39" y="49" text-anchor="middle" font-size="30" fill="#fff" font-family="serif">?</text></svg>
+      <div style="font-size:36px;margin:8px 0 8px"><b>Black box</b></div>
+      <div style="font-size:27px;line-height:1.38;color:var(--ink2)">No equations, no gradients: we only see <b>inputs → outputs</b></div>
+    </div>
+    <div class="card step" data-step="3" style="padding:22px 30px;border-top:7px solid var(--ours);min-height:250px">
+      <svg width="62" height="62" viewBox="0 0 78 78"><circle cx="39" cy="39" r="32" fill="none" stroke="#CE2E31" stroke-width="6"/><circle cx="39" cy="39" r="19" fill="none" stroke="#CE2E31" stroke-width="6"/><circle cx="39" cy="39" r="6" fill="#CE2E31"/></svg>
+      <div style="font-size:36px;margin:8px 0 8px"><b class="ours">Goal</b></div>
+      <div style="font-size:27px;line-height:1.38;color:var(--ink2)">Reach the <b>desired target</b> with as <b>few experiments</b> as possible</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= INTRO 2: BO demo -->
+<section class="slide" data-scene="bo1d" data-title="Bayesian optimization">
+  <style>.bo-hl{display:table;font-size:32px;font-weight:700;color:#fff;background:var(--base);padding:4px 16px;border-radius:8px;margin-bottom:12px}</style>
+  <div class="kicker">Background · Bayesian optimization</div>
+  <h1>Bayesian optimization: a <em>sample-efficient</em> approach to expensive black-box experimental design</h1>
+  <svg id="bo1d-svg" width="780" height="433" viewBox="0 0 1100 610" style="position:absolute;left:30px;top:270px"></svg>
+  <div class="step" data-step="1" style="position:absolute;left:850px;top:290px;width:710px;font-size:27px;line-height:1.35">
+    <div class="bo-hl">Gaussian process surrogate</div>
+    Learned from the data (○), it gives a <b>prediction</b> (line) and its <b>uncertainty</b> (band) everywhere.
+    <div style="color:var(--ink3);font-size:22px;margin-top:8px">Dashed: the true black-box function — never seen.</div>
+  </div>
+  <div class="step" data-step="2" style="position:absolute;left:850px;top:560px;width:710px;font-size:27px;line-height:1.35">
+    <div class="bo-hl">Acquisition function α(<i>x</i>)</div>
+    Scores every candidate; the <b>highest</b> score is the next experiment — balancing <b style="color:var(--green)">exploration</b> and <b style="color:var(--ours)">exploitation</b>.
+  </div>
+</section>
+
+<!-- ======================================================= INTRO 3: Roadmap -->
+<section class="slide" data-scene="problems" data-title="The problems we address">
+  <style>
+    [data-scene="problems"] #prob-loop{transition:opacity .6s ease}
+    [data-scene="problems"] .prob-row{transition:opacity .8s ease, transform .45s ease, left .9s ease, right .9s ease, top .9s ease}
+    [data-scene="problems"] .prob-mini{transition:width .9s ease, opacity .5s ease, margin .9s ease}
+    [data-scene="problems"] h1, [data-scene="problems"] .kicker{transition:opacity .6s ease}
+    .pfocus #prob-loop{opacity:0}
+    .pfocus .prob-row{left:280px;right:280px}
+    .pfocus .prob-row[data-step="1"]{top:250px!important}
+    .pfocus .prob-row[data-step="2"]{top:470px!important;opacity:.3}
+    .pfocus .prob-mini{width:0;opacity:0;margin-right:-22px}
+  </style>
+  <div class="kicker">Roadmap</div>
+  <h1>Where the BO loop breaks: <em>two problems</em> this talk addresses</h1>
+  <svg id="prob-loop" width="600" height="600" style="position:absolute;left:40px;top:215px"></svg>
+  <div class="prob-row step" data-step="1" style="top:315px">
+    <div class="prob-num">1</div>
+    <svg class="prob-mini" id="mini-hd" width="228" height="120"></svg>
+    <div class="prob-txt"><div class="prob-h">Scaling to high dimensions</div>
+      Many inputs, few experiments: the GP surrogate must learn <b>which inputs matter</b> from too little data.</div>
+  </div>
+  <div class="prob-row step" data-step="2" style="top:535px">
+    <div class="prob-num">2</div>
+    <svg class="prob-mini" id="mini-div" width="200" height="120"></svg>
+    <div class="prob-txt"><div class="prob-h">Discovery, not just optimization</div>
+      When the goal is to find <b>diverse outcomes</b> — what is possible — maximizing one objective is the wrong target.</div>
+  </div>
+</section>
+
+<!-- ======================================================= PART I -->
+<section class="slide" data-title="What is a high-dimensional experimental design problem?">
+  <style>
+    .hd-card{position:absolute;left:60px;width:1480px;height:300px;background:var(--tint);box-sizing:border-box;padding:22px 26px 0 262px}
+    .hd-card .hd-ico{position:absolute;left:22px;top:44px}
+    .hd-h{font-size:32px;color:var(--ink);margin-bottom:14px}
+    .hd-h span{font-size:24px;color:var(--ink3);font-style:italic}
+    .hd-chips{display:flex;flex-wrap:wrap;gap:10px 10px;align-items:center}
+    .hd-chip{font-size:23px;padding:5px 14px;background:#fff;border:2px solid var(--rule);color:var(--ink);white-space:nowrap}
+    .hd-chip.key{border-color:var(--ours);color:var(--ours);font-weight:700}
+    .hd-chip.more{border:none;background:none;color:var(--ink3);font-style:italic}
+    .hd-x{font-family:var(--math);font-style:italic;font-size:30px;margin-right:4px}
+    .hd-d{position:absolute;right:24px;top:20px;font-size:30px;font-family:var(--math);padding:2px 14px;color:#fff;background:var(--ink)}
+    .hd-d.big{background:var(--ours)}
+    .hd-cap{position:absolute;left:262px;bottom:18px;font-size:22px;color:var(--ink3);font-style:italic}
+  </style>
+  <div class="kicker p1">Part I · Scaling to high dimensions</div>
+  <h1 style="font-size:50px;max-width:none;white-space:nowrap">What is a <em>high-dimensional</em> experimental design problem?</h1>
+
+  <!-- MOF -->
+  <div class="hd-card" style="top:215px">
+    <svg class="hd-ico" width="210" height="210" viewBox="0 0 210 210">
+      <g stroke="#8C99A6" stroke-width="4"><line x1="30" y1="30" x2="180" y2="30"/><line x1="30" y1="105" x2="180" y2="105"/><line x1="30" y1="180" x2="180" y2="180"/><line x1="30" y1="30" x2="30" y2="180"/><line x1="105" y1="30" x2="105" y2="180"/><line x1="180" y1="30" x2="180" y2="180"/></g>
+      <g fill="#CE2E31" fill-opacity="0.08"><rect x="44" y="44" width="47" height="47" rx="6"/><rect x="119" y="44" width="47" height="47" rx="6"/><rect x="44" y="119" width="47" height="47" rx="6"/><rect x="119" y="119" width="47" height="47" rx="6"/></g>
+      <g fill="#1F77B4" stroke="#fff" stroke-width="2"><rect x="19" y="19" width="22" height="22" rx="4" transform="rotate(45 30 30)"/><rect x="94" y="19" width="22" height="22" rx="4" transform="rotate(45 105 30)"/><rect x="169" y="19" width="22" height="22" rx="4" transform="rotate(45 180 30)"/><rect x="19" y="94" width="22" height="22" rx="4" transform="rotate(45 30 105)"/><rect x="94" y="94" width="22" height="22" rx="4" transform="rotate(45 105 105)"/><rect x="169" y="94" width="22" height="22" rx="4" transform="rotate(45 180 105)"/><rect x="19" y="169" width="22" height="22" rx="4" transform="rotate(45 30 180)"/><rect x="94" y="169" width="22" height="22" rx="4" transform="rotate(45 105 180)"/><rect x="169" y="169" width="22" height="22" rx="4" transform="rotate(45 180 180)"/></g>
+    </svg>
+    <div class="hd-h">Materials: MOF design <span>· max CO₂ uptake</span></div>
+    <div class="hd-chips">
+      <span class="hd-x">x =</span>
+      <span class="hd-chip key">pore size</span>
+      <span class="hd-chip step" data-step="1" style="transition-delay:.05s">metal node</span>
+      <span class="hd-chip step" data-step="1" style="transition-delay:.15s">organic linker</span>
+      <span class="hd-chip step" data-step="1" style="transition-delay:.25s">linker length</span>
+      <span class="hd-chip step" data-step="1" style="transition-delay:.35s">functional group, site 1</span>
+      <span class="hd-chip step" data-step="1" style="transition-delay:.45s">site 2</span>
+      <span class="hd-chip step" data-step="1" style="transition-delay:.55s">site 3</span>
+      <span class="hd-chip step" data-step="1" style="transition-delay:.65s">topology</span>
+      <span class="hd-chip step" data-step="1" style="transition-delay:.75s">pore shape</span>
+      <span class="hd-chip step" data-step="1" style="transition-delay:.85s">cell parameters</span>
+      <span class="hd-chip more step" data-step="1" style="transition-delay:.95s">… each encoded as numbers</span>
+    </div>
+    <div class="hd-d step" data-step="0" data-until="1">d = 1</div>
+    <div class="hd-d big step" data-step="1" style="transition-delay:1s">d ≫ 1</div>
+    <div class="hd-cap step" data-step="0" data-until="1">So far: we tuned a single knob</div>
+  </div>
+
+  <!-- Process -->
+  <div class="hd-card" style="top:545px">
+    <svg class="hd-ico" width="210" height="210" viewBox="0 0 210 210">
+      <defs><marker id="hd-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F77B4"/></marker></defs>
+      <g fill="none" stroke="#1F77B4" stroke-width="3" marker-end="url(#hd-ar)"><path d="M4,60 H36"/><path d="M96,60 H122"/><path d="M182,60 H206"/><path d="M152,90 V150 H66 V94"/></g>
+      <rect x="38" y="34" width="58" height="52" rx="8" fill="#fff" stroke="#003C68" stroke-width="2.5"/>
+      <rect x="124" y="20" width="58" height="80" rx="8" fill="#fff" stroke="#003C68" stroke-width="2.5"/>
+      <text x="67" y="67" text-anchor="middle" font-size="17">R</text><text x="153" y="66" text-anchor="middle" font-size="17">S</text>
+      <text x="109" y="176" text-anchor="middle" font-size="18" fill="#6B7F93">recycle</text>
+    </svg>
+    <div class="hd-h">Processes: flowsheet design <span>· max throughput</span></div>
+    <div class="hd-chips">
+      <span class="hd-x">x =</span>
+      <span class="hd-chip key">reactor T</span>
+      <span class="hd-chip key">pressure</span>
+      <span class="hd-chip key">recycle ratio</span>
+      <span class="hd-chip step" data-step="2" style="transition-delay:.05s">residence time</span>
+      <span class="hd-chip step" data-step="2" style="transition-delay:.15s">feed ratio</span>
+      <span class="hd-chip step" data-step="2" style="transition-delay:.25s">purge fraction</span>
+      <span class="hd-chip step" data-step="2" style="transition-delay:.35s">reflux ratio</span>
+      <span class="hd-chip step" data-step="2" style="transition-delay:.45s">no. of stages</span>
+      <span class="hd-chip step" data-step="2" style="transition-delay:.55s">feed stage</span>
+      <span class="hd-chip step" data-step="2" style="transition-delay:.65s">heat-exchanger duties</span>
+      <span class="hd-chip more step" data-step="2" style="transition-delay:.75s">… × every unit in the plant</span>
+    </div>
+    <div class="hd-d step" data-step="0" data-until="2">d = 3</div>
+    <div class="hd-d big step" data-step="2" style="transition-delay:.85s">d ≫ 1</div>
+  </div>
+</section>
+
+<section class="slide" data-scene="ls2d" data-title="The default BO model: ARD">
+  <div class="kicker p1">Part I · Scaling to high dimensions</div>
+  <h1 style="font-size:54px">The fundamental <em>modeling issue</em> of BO in high dimensions</h1>
+  <div id="ls-left" style="transition:opacity .5s">
+    <div class="step" data-step="1" style="position:absolute;left:50px;top:228px;width:600px;font-size:30px;line-height:1.3;color:var(--ink);text-align:center">The lengthscale ℓ sets how <em>smooth</em> the GP is</div>
+    <svg id="ls1d-svg" viewBox="0 0 800 610" width="570" height="435" style="position:absolute;left:60px;top:285px"></svg>
+  </div>
+  <div class="step" data-step="4" id="ls-ard" style="position:absolute;left:680px;top:275px;width:890px;transition:transform .7s ease">
+    <div style="display:flex;align-items:center;gap:6px">
+      <canvas id="ls-3d" width="530" height="450"></canvas>
+      <div style="font-size:30px;line-height:1.55;white-space:nowrap"><div id="ls-ardtxt"><b>ARD GP</b>: one ℓ per input<br>
+        <span style="color:var(--ours)">small ℓ<sub>1</sub></span> → wiggly in x<sub>1</sub><br>
+        <span style="color:var(--base)">large ℓ<sub>2</sub></span> → smooth in x<sub>2</sub></div>
+        <div class="step" data-step="5" style="line-height:1.3"><div style="display:table;font-size:30px;font-weight:700;color:#fff;background:var(--base);padding:3px 14px;border-radius:8px;margin-bottom:10px">Default in BO</div><div style="font-size:34px;font-weight:700;color:var(--ink)">Fit all D lengthscales<br>from the observed data</div></div>
+        <div class="step" data-step="5" style="margin-top:22px;font-size:27px;line-height:1.5">
+          <span style="color:var(--ink)">●</span> <span id="ls-nobs">10</span> observations<br>
+          <span id="ls-fit" style="color:#6B7F93">ℓ<sub>1</sub> = 0.065 · ℓ<sub>2</sub> = 0.70</span><br>
+          <span id="ls-fit2" style="color:var(--ink)"><b>learned from the data</b></span>
+        </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-scene="ardoverfit" data-title="Too many lengthscales: ARD overfits">
+  <div class="kicker p1">Part I · Scaling to high dimensions</div>
+  <h1 style="font-size:54px">The fundamental <em>modeling issue</em> of BO in high dimensions</h1>
+  <div id="ao-msg" style="position:absolute;left:60px;top:138px;font-size:31px;color:var(--ink);white-space:nowrap;transform-origin:0 0;background:var(--tint);border-left:8px solid var(--ours);padding:9px 24px 10px 20px">Too many lengthscales, too little data → ARD GP <b class="ours">overfits</b> → lengthscales are <b class="ours">overly estimated</b></div>
+  <div id="ao-fig" style="position:absolute;left:0;top:40px;width:1600px;height:900px;transform:scale(.86);transform-origin:800px 215px">
+    <svg id="ao-bars" class="step" data-step="1" viewBox="0 0 600 640" width="600" height="640" style="position:absolute;left:40px;top:215px"></svg>
+    <div class="step" data-step="1" style="position:absolute;left:645px;top:225px;width:560px;text-align:center;font-size:26px;color:var(--ink);white-space:nowrap">Fitted GP along the two longest-ℓ inputs</div>
+    <canvas id="ao-3d" class="step" data-step="1" width="520" height="470" style="position:absolute;left:665px;top:270px"></canvas>
+    <div id="ao-3dcap" style="position:absolute;left:645px;top:750px;width:560px;text-align:center;font-size:29px;white-space:nowrap;color:var(--ours);transition:opacity .5s;opacity:0">Overestimated ℓ → <b>overly smooth</b> GP</div>
+    <svg id="ao-curves" class="step" data-step="1" viewBox="0 0 370 270" width="370" height="270" style="position:absolute;left:1205px;top:390px"></svg>
+  </div>
+</section>
+
+<section class="slide" data-scene="isokernel" data-title="Iso-BO: share one lengthscale">
+  <div class="kicker p1">Part I · A simple fix</div>
+  <h1>Iso-BO: learn <em>one shared lengthscale</em> instead of D</h1>
+  <svg id="iso-svg" viewBox="0 0 1480 445" width="1480" height="445" style="position:absolute;left:60px;top:172px"></svg>
+  <div class="step" data-step="2" style="position:absolute;left:60px;right:60px;top:635px;display:flex;gap:30px">
+    <div style="flex:1;border-left:6px solid var(--ours);background:#fff;padding:12px 22px;font-size:29px;line-height:1.35">✔ Only <b>one number</b> to learn from scarce data → can prevent <b>overestimated lengthscales</b></div>
+    <div style="flex:1;border-left:6px solid var(--ink3);background:#fff;padding:12px 22px;font-size:29px;line-height:1.35">✘ <b>Less flexible</b>: same smoothness in every input, even if the true function is anisotropic</div>
+  </div>
+  <div class="step" data-step="3" style="position:absolute;left:60px;right:60px;top:770px;background:var(--band);padding:14px 28px;font-size:32px;line-height:1.3;color:var(--ink)">Does this trade-off pay off? → <b class="ours">extensive empirical study</b>, with everything else in BO kept identical</div>
+</section>
+
+<section class="slide big-charts" data-scene="results" data-title="Results: Iso-BO vs Vanilla-BO">
+  <div class="kicker p1">Part I · Results</div>
+  <h1>Iso-BO is competitive with Vanilla-BO — and <em>often better</em></h1>
+  <div class="legend" style="margin-bottom:6px"><span><i style="background:var(--base)"></i>Vanilla-BO (ARD)</span><span><i style="background:var(--ours)"></i>Iso-BO</span><span class="tiny">median and IQR · lower is better · 20 runs (10 for HumanoidStandup)</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,440px);gap:6px 40px;justify-content:center;margin-top:4px">
+    <div class="rc" data-src="ISOBO.syn_Schwefel" data-title="Schwefel (100-D)" data-center-title="1" data-at="1" data-ylabel="Best value" data-ylog="1" data-w="440" data-h="300"></div>
+    <div class="rc" data-src="ISOBO.syn_StyblinskiTang" data-title="Styblinski–Tang (100-D)" data-center-title="1" data-at="1" data-w="440" data-h="300"></div>
+    <div class="rc" data-src="ISOBO.syn_Powell" data-title="Powell (100-D)" data-center-title="1" data-at="1" data-ylog="1" data-w="440" data-h="300"></div>
+    <div class="rc" data-src="ISOBO.rw_cheetah" data-title="HalfCheetah (102-D)" data-center-title="1" data-at="2" data-ylabel="Best value" data-w="440" data-h="300"></div>
+    <div class="rc" data-src="ISOBO.rw_walker" data-title="Walker2d (300-D)" data-center-title="1" data-at="2" data-w="440" data-h="300"></div>
+    <div class="rc" data-src="ISOBO.rw_standup" data-title="HumanoidStandup (1003-D)" data-center-title="1" data-at="2" data-w="440" data-h="300"></div>
+  </div>
+</section>
+
+<section class="slide" data-scene="isotakeaway" data-title="Takeaway: less flexible, but reliable">
+  <div class="kicker p1">Part I · Takeaway</div>
+  <h1>Give up some flexibility, gain a <em>reliable</em> model</h1>
+  <svg id="it-svg" viewBox="0 0 1480 520" width="1480" height="520" style="position:absolute;left:60px;top:250px"></svg>
+</section>
+
+<!-- ======================================================= PART II -->
+<section class="slide" data-scene="part2focus" data-title="Part II">
+  <style>
+    [data-scene="part2focus"] .prob-row{left:280px;right:280px;transition:opacity .8s ease}
+    [data-scene="part2focus"] .p2-a{top:250px}
+    [data-scene="part2focus"] .p2-b{top:470px;opacity:.3}
+    .p2on .p2-a{opacity:.3}
+    .p2on .p2-b{opacity:1}
+  </style>
+  <div class="prob-row p2-a">
+    <div class="prob-num">1</div>
+    <div class="prob-txt"><div class="prob-h">Scaling to high dimensions</div>
+      Many inputs, few experiments: the GP surrogate must learn <b>which inputs matter</b> from too little data.</div>
+  </div>
+  <div class="prob-row p2-b">
+    <div class="prob-num">2</div>
+    <div class="prob-txt"><div class="prob-h">Discovery, not just optimization</div>
+      When the goal is to find <b>diverse outcomes</b> — what is possible — maximizing one objective is the wrong target.</div>
+  </div>
+</section>
+
+<section class="slide" data-scene="discmotiv" data-title="Early-stage discovery: seek diverse, unexpected properties">
+  <div class="kicker p2">Part II · Motivation</div>
+  <h1 style="font-size:52px">Early-stage discovery: seek <em>diverse, unexpected</em> properties</h1>
+  <svg id="dm-svg" viewBox="0 0 940 670" width="940" height="670" style="position:absolute;left:40px;top:180px"></svg>
+  <style>
+    .dm-pan{position:absolute;left:1010px;right:60px;top:200px;font-family:var(--serif);color:var(--ink)}
+    .dm-pan > *{transition:opacity .5s}
+    .dm-head{font-size:32px;line-height:1.3;color:var(--ink);margin-bottom:24px}
+    .dm-row{display:flex;align-items:center;gap:18px;font-size:30px;padding:14px 20px;margin-bottom:14px;background:var(--tint);border-left:6px solid var(--ours)}
+    .dm-row .ico{flex:0 0 auto;width:30px;text-align:center;color:var(--ours);font-size:30px}
+    .dm-b.txt{font-size:31px;line-height:1.32;margin-bottom:26px}
+    .dm-b.q{font-size:34px;line-height:1.2;color:var(--ink);margin:0 0 18px;padding-left:20px;border-left:6px solid var(--base)}
+    .dm-b.take{font-size:30px;line-height:1.32;margin-top:30px;padding:18px 22px;background:var(--band);border-left:6px solid var(--ours)}
+  </style>
+  <div id="dm-pan" class="dm-pan">
+    <div class="dm-row" data-k="1-1"><span class="ico">→</span><span>Optimize a fixed objective: max CH₄ uptake</span></div>
+    <div class="dm-b txt" data-k="1-1" style="margin-top:20px">One optimum — but <b class="ours">little understanding</b> of what else these materials can do</div>
+    <div class="dm-b txt" data-k="2">Instead, sample <b>diverse</b> properties across the space</div>
+    <div class="dm-b q" data-k="2">Which properties are possible?</div>
+    <div class="dm-b q" data-k="2">Any unexpected behaviors?</div>
+    <div class="dm-b take" data-k="3">Diverse and unexpected properties help <b>shape our hypotheses</b> and understanding of the material, and identify <b>future property targets</b></div>
+  </div>
+</section>
+
+<section class="slide" data-scene="sampeff" data-title="Discovery still needs sample efficiency">
+  <style>
+    .se-col{position:absolute;top:215px;width:740px;transition:opacity .6s}
+    .se-head{font-size:34px;text-align:center;color:var(--ink);height:44px}
+    .se-sum{font-size:29px;text-align:center;margin-top:12px;min-height:40px;color:var(--ink);transition:opacity .5s}
+  </style>
+  <div class="kicker p2">Part II · Motivation</div>
+  <h1 style="font-size:50px;white-space:nowrap">Experiments are expensive: discovery needs <em>sample efficiency</em></h1>
+  <div class="se-col" id="se-L" style="left:40px">
+    <div class="se-head">Random sampling</div>
+    <svg viewBox="0 0 940 630" width="740" height="496"></svg>
+    <div class="se-sum"></div>
+  </div>
+  <div class="se-col" id="se-R" style="left:820px">
+    <div class="se-head">Sample-efficient search</div>
+    <svg viewBox="0 0 940 630" width="740" height="496"></svg>
+    <div class="se-sum"></div>
+  </div>
+</section>
+
+<section class="slide" data-scene="discover" data-title="BEACON: A BO-inspired Novelty Search Strategy">
+  <div class="kicker p2">Part II · Novelty search with BEACON</div>
+  <h1>BEACON: A BO-inspired <em>Novelty Search</em> Strategy</h1>
+  <svg id="dv-svg" viewBox="0 0 940 670" width="730" height="520" style="position:absolute;left:30px;top:200px;overflow:visible"></svg>
+  <style>
+    .dv-f{font-family:var(--serif);font-size:30px;line-height:1.35;background:var(--tint);padding:16px 22px;margin:0 0 26px;color:var(--ink)}
+    #dv-pan{left:800px;top:215px}
+    #dv-loop{position:absolute;left:785px;top:205px;transition:opacity .6s}
+  </style>
+  <svg id="dv-loop" width="770" height="520" viewBox="0 0 770 520"></svg>
+</section>
+<section class="slide" data-scene="beaconplus" data-title="BEACON on a biased synthetic problem">
+  <style>
+    .bp-lab{font-family:var(--serif);font-size:27px;color:var(--ink);margin-bottom:8px}
+    .bp-crop{width:500px;height:500px;overflow:hidden;position:relative}
+    .bp-crop img{position:absolute;left:0;top:-182px;width:682px;height:682px}
+    .bp-cap{font-family:var(--serif);font-size:26px;line-height:1.35;color:var(--ink);background:var(--tint);padding:12px 18px;border-left:7px solid var(--p3)}
+  </style>
+  <div class="kicker p2">Part II · Synthetic benchmark</div>
+  <h1>A synthetic test with a <em>highly biased</em> outcome distribution</h1>
+
+  <div class="step" data-step="0" data-until="1" style="position:absolute;left:0;top:190px;width:1600px;display:flex;flex-direction:column;align-items:center">
+    <div class="bp-lab">Outcomes of 10,000 random inputs</div>
+    <div class="bp-crop"><img src="assets/beacon/plus_outcomes.png" alt="Outcome distribution of the Multi-Output Plus problem"></div>
+    <div class="bp-cap" style="margin-top:14px;width:640px">Most outcomes fall inside −1 ≤ <i>y</i>₁, <i>y</i>₂ ≤ 1; the outer region is <b>rarely reached</b>.</div>
+  </div>
+
+  <!-- the side-by-side video, shown as two halves: random sampling (click 1, centred), then BEACON (click 2) -->
+  <div id="bp-rs" class="step" data-step="1" style="position:absolute;left:220px;top:205px;width:588px;height:623px;overflow:hidden;transition:transform .8s ease">
+    <video id="bp-video" src="assets/beacon/plus_beacon_vs_rs.mp4" poster="assets/beacon/plus_beacon_vs_rs_poster.png" muted playsinline preload="auto" style="position:absolute;left:-100px;top:-43px;width:1375px;height:688px;display:block;background:#fff"></video>
+  </div>
+  <div class="step" data-step="2" style="position:absolute;left:808px;top:205px;width:572px;height:623px;overflow:hidden">
+    <video id="bp-video2" src="assets/beacon/plus_beacon_vs_rs.mp4" poster="assets/beacon/plus_beacon_vs_rs_poster.png" muted playsinline preload="auto" style="position:absolute;left:-688px;top:-43px;width:1375px;height:688px;display:block;background:#fff"></video>
+  </div>
+</section>
+<section class="slide" data-scene="results" data-title="BEACON results: materials and molecules">
+  <div class="kicker p2">Part II · Real discovery problems</div>
+  <h1>Materials and molecules: broad coverage, small budgets</h1>
+  <div class="legend" style="margin:22px 0 14px"><span><i style="background:var(--ours)"></i>BEACON</span><span><i style="background:var(--base)"></i>MaxVar</span><span><i style="background:var(--grey)"></i>Random</span><span class="tiny">mean ± 1 sd, 20 runs</span></div>
+  <div class="row" style="gap:36px;justify-content:center;align-items:center;margin-top:40px">
+    <div class="step" data-step="1" style="width:150px;text-align:right;font-family:var(--serif);font-size:32px;color:var(--ink);align-self:center">MOFs</div>
+    <div class="rc" data-src="BEACON.mof0" data-title="H₂ uptake (7-D)" data-at="1" data-ylabel="Reachability" data-better="up" data-w="282" data-h="290" data-ymin="0" data-ymax="1.05"></div>
+    <div class="rc" data-src="BEACON.mof1" data-title="N₂ uptake (20-D)" data-at="1" data-better="up" data-w="270" data-h="290" data-ymin="0" data-ymax="1.05"></div>
+    <div class="rc" data-src="BEACON.mof2" data-title="CO₂/CH₄ (25-D)" data-at="1" data-better="up" data-w="270" data-h="290" data-ymin="0" data-ymax="1.05"></div>
+  </div>
+  <div class="row" style="gap:36px;justify-content:center;align-items:center;margin-top:10px">
+    <div class="step" data-step="2" style="width:150px;text-align:right;font-family:var(--serif);font-size:32px;color:var(--ink);align-self:center">Molecules</div>
+    <div class="rc" data-src="BEACON.mol0" data-title="Solubility (14-D)" data-at="2" data-ylabel="Reachability" data-better="up" data-w="282" data-h="290" data-ymin="0" data-ymax="1.05"></div>
+    <div class="rc" data-src="BEACON.mol1" data-title="ESOL (2,133-bit)" data-at="2" data-better="up" data-w="270" data-h="290" data-ymin="0" data-ymax="1.05"></div>
+    <div style="width:270px"></div>
+  </div>
+</section>
+
+<!-- ======================================================= PART II-b: Buildings -->
+<!-- ======================================================= CONCLUSION -->
+<section class="slide" data-title="Conclusions">
+  <style>
+    .cc-list{position:absolute;left:140px;right:140px;top:250px;display:flex;flex-direction:column;gap:70px}
+    .cc-item{padding:10px 0 10px 36px}
+    .cc-p{font-size:30px;color:var(--ink3);font-style:italic;margin-bottom:8px}
+    .cc-s{font-size:42px;line-height:1.25;color:var(--ink);white-space:nowrap}
+  </style>
+  <h1>Conclusions</h1>
+  <div class="cc-list">
+    <div class="cc-item step" data-step="1" style="border-left:10px solid var(--p1)">
+      <div class="cc-p">High dimensions, limited budget</div>
+      <div class="cc-s"><b class="ours">Iso-BO</b>: one shared lengthscale → <b>often better</b> than standard BO</div>
+    </div>
+    <div class="cc-item step" data-step="2" style="border-left:10px solid var(--p3)">
+      <div class="cc-p">Discovery beyond a fixed objective</div>
+      <div class="cc-s"><b class="ours">BEACON</b>: sample-efficient search for <b>diverse, unexpected</b> properties</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Acknowledgements">
+  <style>
+    .ack-t{position:absolute;left:58px;top:22px;font-family:var(--serif);font-size:60px;color:#003C68;margin:0;font-weight:400}
+    .ack-txt{position:absolute;left:68px;font-family:var(--serif);font-size:40px;line-height:1.2;color:#003C68}
+    .ack-txt b{font-weight:700}
+    .ack-txt .li{padding-left:44px;text-indent:-44px}
+    .ack-img{position:absolute;object-fit:cover}
+  </style>
+  <div class="ack-t">Acknowledgements</div>
+  <div class="ack-txt" style="top:108px"><b>Advisor:</b><div class="li">–&nbsp;&nbsp;Dr. Joel Paulson (UW-Madison)</div></div>
+  <div class="ack-txt" style="top:262px"><b>Collaborators:</b>
+    <div class="li">–&nbsp;&nbsp;Madhav Muthyala (UW-Madison)</div>
+    <div class="li">–&nbsp;&nbsp;Yilin Xie (Imperial College London)</div>
+    <div class="li">–&nbsp;&nbsp;Dr. Akshay Kudva (Bristol Myers Squibb)</div>
+    <div class="li">–&nbsp;&nbsp;Dr. Ankush Chakrabarty (MERL)</div>
+    <div class="li">–&nbsp;&nbsp;Dr. Calvin Tsay (Imperial College London)</div></div>
+  <div class="ack-txt" style="top:594px;width:760px"><b>Funding Source:</b>
+    <div class="li" style="margin-top:14px">–&nbsp;NSF CAREER #2237616</div>
+    <div class="li" style="padding-left:36px;text-indent:-36px">–&nbsp;Royal Academy of Engineering Senior Research Fellowship</div></div>
+  <img class="ack-img" src="assets/ack/paulson.jpg" style="left:920px;top:92px;width:127px;height:157px" alt="Joel Paulson">
+  <img class="ack-img" src="assets/ack/muthyala.jpg" style="left:920px;top:305px;width:131px;height:131px" alt="Madhav Muthyala">
+  <img class="ack-img" src="assets/ack/xie.jpg" style="left:1075px;top:305px;width:131px;height:130px" alt="Yilin Xie">
+  <img class="ack-img" src="assets/ack/kudva.jpg" style="left:1230px;top:305px;width:117px;height:128px;object-position:center bottom" alt="Akshay Kudva">
+  <img class="ack-img" src="assets/ack/chakrabarty.jpg" style="left:916px;top:449px;width:131px;height:131px" alt="Ankush Chakrabarty">
+  <img class="ack-img" src="assets/ack/tsay.jpg" style="left:1075px;top:447px;width:131px;height:130px" alt="Calvin Tsay">
+  <img class="ack-img" src="assets/ack/nsf.png" style="left:907px;top:627px;width:170px;height:170px;object-fit:contain" alt="NSF">
+  <img class="ack-img" src="assets/ack/raeng.jpg" style="left:1137px;top:643px;width:258px;height:142px" alt="Royal Academy of Engineering">
+  <img class="ack-img" src="assets/ack/merl.png" style="left:948px;top:795px;width:423px;height:78px;object-position:center bottom" alt="MERL">
+</section>
+
+<section class="slide" data-title="Thank you">
+  <style>
+    .ty-title{position:absolute;left:0;right:0;top:22px;line-height:1.2;text-align:center;font-family:var(--serif);font-size:72px;color:var(--ink);margin:0}
+    .ty-title em{font-style:normal;color:var(--ours)}
+    .ty-rule{position:absolute;left:740px;width:120px;top:142px;height:4px;background:var(--ours)}
+    .ty-row{position:absolute;left:80px;width:1440px;height:142px;background:var(--tint);display:flex;align-items:center;box-sizing:border-box;padding:0 22px 0 0}
+    .ty-bar{align-self:stretch;width:12px;flex:none}
+    .ty-tag{flex:none;width:210px;padding-left:28px;font-family:var(--serif)}
+    .ty-tag .pt{font-size:21px;font-style:italic;color:var(--ink3)}
+    .ty-tag .nm{font-size:38px;font-weight:700;line-height:1.1}
+    .ty-cite{flex:1;font-family:var(--serif);font-size:25px;line-height:1.28;color:var(--ink);padding:0 30px 0 26px;border-left:2px solid var(--rule)}
+    .ty-cite .ti{font-weight:700}
+    .ty-cite .ve{color:var(--ink3)}
+    .ty-qrs{flex:none;width:118px;height:118px;background:#fff;display:flex;align-items:center;justify-content:center;outline:3px solid currentColor}
+    .ty-qrs img{width:106px;height:106px;image-rendering:pixelated}
+    .ty-contact{position:absolute;left:80px;width:1440px;top:610px;height:200px;background:var(--ink);color:#fff;font-family:var(--serif)}
+    .ty-contact .qr{position:absolute;right:22px;top:15px;width:170px;height:170px;background:#fff;display:flex;align-items:center;justify-content:center}
+    .ty-contact .qr img{width:154px;height:154px;image-rendering:pixelated}
+  </style>
+  <div class="ty-title">Thanks for your <em>attention!</em></div>
+  <div class="ty-rule"></div>
+
+  <div class="ty-row" style="top:200px;color:var(--p1)">
+    <div class="ty-bar" style="background:var(--p1)"></div>
+    <div class="ty-tag"><div class="pt">Part I</div><div class="nm">Iso-BO</div></div>
+    <div class="ty-cite">Tang, W.-T., M. Muthyala, and J. A. Paulson. <span class="ti">“Isotropic Gaussian Processes Improve Vanilla Bayesian Optimization in High Dimensions.”</span> <span class="ve"><i>arXiv preprint arXiv:2610.05780</i> (2026).</span></div>
+    <div class="ty-qrs"><img src="assets/ack/qr_isobo.png" alt="QR code: Iso-BO paper"></div>
+  </div>
+  <div class="ty-row" style="top:380px;color:var(--p3)">
+    <div class="ty-bar" style="background:var(--p3)"></div>
+    <div class="ty-tag"><div class="pt">Part II</div><div class="nm">BEACON</div></div>
+    <div class="ty-cite">Tang, W.-T., A. Chakrabarty, and J. A. Paulson. <span class="ti">“BEACON: A Bayesian Optimization Inspired Strategy for Efficient Novelty Search.”</span> <span class="ve"><i>Digital Discovery</i> 5, 3116 (2026).</span></div>
+    <div class="ty-qrs"><img src="assets/ack/qr_beacon.png" alt="QR code: BEACON paper"></div>
+  </div>
+
+  <div class="ty-contact">
+    <div style="position:absolute;left:48px;top:26px;font-size:24px;font-style:italic;color:#B9CCDD;letter-spacing:.5px">Contact</div>
+    <div style="position:absolute;left:46px;top:68px;display:flex;align-items:center;gap:20px;font-size:42px;font-weight:700"><img src="assets/ack/mail.svg" style="width:50px;height:50px;filter:brightness(0) invert(1)" alt="">wtang98@wisc.edu</div>
+    <div style="position:absolute;left:48px;top:140px;font-size:28px;color:#DCE7F1"><b style="color:#fff">Personal website:</b> r09524081.github.io</div>
+  </div>
+  <div class="ty-contact" style="background:none;pointer-events:none"><div class="qr"><img src="assets/ack/qr_contact.png" alt="QR code: personal website"></div></div>
+</section>
+
+
+
+</div></div>
+<div id="overview"></div><div id="blackout"></div><div id="jump"></div>
+<div id="help"><b>Keys</b><br><kbd>→</kbd>/<kbd>Space</kbd> next build · <kbd>←</kbd> back<br><kbd>F</kbd> fullscreen<br><kbd>O</kbd> overview · <kbd>B</kbd> black screen<br><kbd>R</kbd> replay animation · type number + <kbd>Enter</kbd> to jump<br><kbd>H</kbd> toggle this help</div>
+
+<script src="data/isobo.js?v=247"></script>
+<script src="data/beacon.js?v=247"></script>
+<script src="data/ardfit.js?v=247"></script>
+<script src="js/gp.js?v=247"></script>
+<script src="js/charts.js?v=247"></script>
+<script src="js/scenes.js?v=247"></script>
+<script src="js/engine.js?v=247"></script>
+</body>
+</html>

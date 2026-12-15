@@ -17,4 +17,6 @@ Previously, I was a research intern in the Machine Learning, Optimization, and S
 
 {% include_relative _includes/publications.md %}
 
+{% include_relative _includes/talks.md %}
+
 {% include_relative _includes/services.md %}
