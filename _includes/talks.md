@@ -1,11 +1,11 @@
 <h2 id="talks" style="margin: 2px 0px 10px;">Talks</h2>
 
 <div class="publications" style="margin-top: 0;">
-<ul style="list-style: none; padding: 0; margin: 0 0 20px;">
+<ol class="bibliography" style="margin: 0 0 20px;">
 
 {% for talk in site.data.talks.main %}
 
-<li style="margin-bottom: 0.75rem;">
+<li style="min-height: 0; margin-bottom: 0.75rem;">
   <div class="title" style="font-weight: bolder;"><a href="{{ talk.slides }}" target="_blank" rel="noopener">{{ talk.title }}</a></div>
   <div class="periodical"><em>{{ talk.event }}</em></div>
   <div class="links">
@@ -16,5 +16,5 @@
 
 {% endfor %}
 
-</ul>
+</ol>
 </div>
